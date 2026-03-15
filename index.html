@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extrem Flaggle</title>
+<style>
+    body {
+        background-color: #121212;
+        color: #eee;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    h1 {
+        color: #ffcc00;
+    }
+    .color-btn {
+        border: none;
+        padding: 10px 15px;
+        margin: 5px;
+        cursor: pointer;
+        border-radius: 5px;
+        font-weight: bold;
+        color: #121212;
+    }
+    .colors-container {
+        margin: 15px 0;
+    }
+    #progress {
+        margin: 10px 0;
+        min-height: 50px;
+    }
+    input, button {
+        padding: 10px;
+        margin: 5px;
+        border-radius: 5px;
+        border: none;
+    }
+    input {
+        width: 200px;
+    }
+    #result {
+        margin-top: 15px;
+        font-size: 1.2em;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<h1>Extrem Flaggle</h1>
+<p>Wähle Farben, um die Flagge zu erraten!</p>
+
+<div class="colors-container" id="colors">
+    <!-- Farbbuttons werden per JS erstellt -->
+</div>
+
+<div id="progress">Bisher: </div>
+
+<input type="text" id="guess" placeholder="Land erraten">
+<button id="submitGuess">Rate!</button>
+
+<div id="attempts">Versuche: 3</div>
+<div id="result"></div>
+
+<script>
+const flags = {
+    "Deutschland": { "Schwarz": 33, "Rot": 33, "Gold": 34 },
+    "Frankreich": { "Blau": 34, "Weiß": 33, "Rot": 33 },
+    "Japan": { "Weiß": 80, "Rot": 20 },
+    "Italien": { "Grün": 33, "Weiß": 34, "Rot": 33 },
+    "Kanada": { "Rot": 50, "Weiß": 50 }
+};
+
+// Alle Farben sammeln
+const allColors = ["Schwarz","Rot","Gold","Blau","Weiß","Grün"];
+
+let chosenFlagName = Object.keys(flags)[Math.floor(Math.random() * Object.keys(flags).length)];
+let chosenFlag = flags[chosenFlagName];
+
+let progress = {};
+let attempts = 3;
+
+const colorsContainer = document.getElementById("colors");
+allColors.forEach(color => {
+    const btn = document.createElement("button");
+    btn.textContent = color;
+    btn.className = "color-btn";
+    btn.style.backgroundColor = color.toLowerCase();
+    btn.onclick = () => chooseColor(color);
+    colorsContainer.appendChild(btn);
+});
+
+function chooseColor(color) {
+    if(progress[color]) return; // schon gewählt
+    progress[color] = chosenFlag[color] || 0;
+    updateProgress();
+}
+
+function updateProgress() {
+    const progressDiv = document.getElementById("progress");
+    let text = "Bisher: ";
+    for(const color in progress) {
+        text += `${color}: ${progress[color]}%  `;
+    }
+    progressDiv.textContent = text;
+}
+
+document.getElementById("submitGuess").onclick = () => {
+    const guess = document.getElementById("guess").value.trim();
+    attempts--;
+    document.getElementById("attempts").textContent = `Versuche: ${attempts}`;
+    
+    if(guess.toLowerCase() === chosenFlagName.toLowerCase()) {
+        document.getElementById("result").textContent = `Richtig! Es ist ${chosenFlagName} 🎉`;
+        disableGame();
+    } else if(attempts <= 0) {
+        document.getElementById("result").textContent = `Leider falsch. Es war ${chosenFlagName}`;
+        disableGame();
+    } else {
+        document.getElementById("result").textContent = `Falsch! Versuch es noch einmal.`;
+    }
+}
+
+function disableGame() {
+    document.querySelectorAll(".color-btn").forEach(btn => btn.disabled = true);
+    document.getElementById("submitGuess").disabled = true;
+}
+</script>
+
+</body>
+</html>
